@@ -196,6 +196,62 @@
     margin: 0 auto;
     border: 1px solid #ddd;
   }
+  /* 결론 글 */
+  .text-box {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 28px 32px;
+    border-left: 4px solid #1f3a5f;
+    background-color: #fafbfc;
+  }
+  .text-box p {
+    margin: 0 0 14px 0;
+    font-size: 18px;
+    line-height: 1.7;
+  }
+  .text-box ul {
+    margin: 0;
+    padding-left: 24px;
+    font-size: 17px;
+    line-height: 1.8;
+  }
+  /* "저희의 분석 결과대로" 줄: 조금 작게, 기울임 */
+  .text-box .lead {
+    font-size: 16px;
+    font-style: italic;
+    margin-top: 44px;  /* 첫 문장과의 간격 */
+  }
+  /* "추가적으로" 줄: 조금 작게 */
+  .text-box .small {
+    font-size: 16px;
+    margin-top: 36px;  /* 추천 동네 문장과의 간격 */
+  }
+  /* 따옴표 안 문장: 가운데 정렬, 큰 글씨 */
+  .text-box .quote {
+    text-align: center;
+    word-break: keep-all;  /* 한글 단어 중간에서 줄이 끊기지 않게 */
+    font-size: 26px;
+    font-weight: bold;
+    margin: 18px 0 24px 0;
+  }
+  /* 큰 문장 글자 폭만큼만 차지하는 상자 (그 안에서 "을 제안합니다."의 위치를 정함) */
+  .text-box .quote-main {
+    display: inline-block;
+  }
+  .text-box .quote-tail {
+    display: block;       /* 큰 문장 아래 줄로 내림 */
+    text-align: right;    /* 큰 문장의 오른쪽 끝(것")에 맞춤 */
+    margin-right: -40px;  /* 오른쪽으로 살짝 더 밀어서 것" 쪽에 조금 겹치게 */
+    font-size: 16px;      /* "저희의 분석 결과대로" 줄과 같은 크기 */
+    font-style: italic;   /* 같은 기울임 */
+    font-weight: normal;
+  }
+  /* 추천 동네: 다른 색, 굵게 */
+  .text-box .highlight {
+    color: #c2410c;
+    font-weight: bold;
+  }
+
   /* 후기 카드 */
   .review-card {
     max-width: 900px;
@@ -383,8 +439,26 @@ const notebooks = [
   }
 ];
 
-// 섹션 3·4 항목: 누르면 창에 사진(images) 또는 후기 글(reviews)을 보여 줌
+// 섹션 2 결론, 섹션 3·4 항목: 누르면 창에 사진(images), 글(paragraphs) 또는 후기 글(reviews)을 보여 줌
 const extraItems = [
+  {
+    section: 2,
+    title: "결론",
+    images: [],
+    // 결론 글: 한 줄에 HTML 태그 하나씩 (quote: 가운데 큰 글씨, lead: 작은 기울임 글씨, highlight: 색·굵게)
+    paragraphs: [
+      '<p class="quote">"서울 아파트 가격은 입지 → 상품 특성 → 시장 타이밍 순으로 좌우되는 경향이 있습니다."</p>',
+      '<p class="lead">저희의 분석 결과대로 여러분이 첫 아파트를 매매한다면,</p>',
+      '<p class="quote"><span class="quote-main">"통근 30분대 안팎에서 지역을 고르고, 예산에 맞춰 소형·10~19년차·중층 이하를 선택하는 것"<span class="quote-tail">을 제안합니다.</span></span></p>',
+      '<p>실거주 기준으로 출근지에 따라 <span class="highlight">강남은 관악구 봉천동, 여의도는 구로구 구로동, 광화문은 은평구 응암동</span>을 추천드립니다.</p>',
+      '<p class="small">추가적으로</p>',
+      '<ul>' +
+        '<li>매매 목적을 먼저 정하세요. (실거주 or 투자).</li>' +
+        '<li>투자 목적이 강하다면 단지 규모와 거래량(환금성), 신규 입주 물량, 교통 호재 등을 우선순위로 두세요.</li>' +
+        '<li>금리와 규제 지역 여부를 확인해 대출 상환 부담과 거래 가능성을 점검하세요.</li>' +
+      '</ul>'
+    ]
+  },
   {
     section: 3,
     title: "html",
@@ -540,7 +614,21 @@ function fillReviewPanel(reviewList) {
   }
 }
 
-// 섹션 3·4 버튼을 누르면 탭 없이 사진(또는 후기 글)만 있는 창 열기
+// 글 목록을 받아서 문단으로 넣기 (결론 창)
+function fillTextPanel(paragraphList) {
+  const panel = document.getElementById("panel-image");
+  panel.innerHTML = "";
+
+  const box = document.createElement("div");
+  box.className = "text-box";
+  // 각 줄이 HTML 태그(<p>, <ul>)라서 innerHTML로 이어 붙임
+  for (let i = 0; i < paragraphList.length; i++) {
+    box.innerHTML = box.innerHTML + paragraphList[i];
+  }
+  panel.appendChild(box);
+}
+
+// 결론·섹션 3·4 버튼을 누르면 탭 없이 사진(또는 글)만 있는 창 열기
 function openExtra(index) {
   const item = extraItems[index];
   document.getElementById("modal-title").textContent = item.title;
@@ -548,6 +636,8 @@ function openExtra(index) {
 
   if (item.reviews) {
     fillReviewPanel(item.reviews);
+  } else if (item.paragraphs) {
+    fillTextPanel(item.paragraphs);
   } else {
     fillImagePanel("panel-image", item.images);
   }
