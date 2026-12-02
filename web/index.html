@@ -253,6 +253,24 @@
     margin: 0;
   }
 
+  /* 웹페이지 제작 링크 줄 */
+  .text-box .site-link {
+    font-size: 20px;
+    margin: 20px 0 0 0;
+  }
+
+  /* 데이터 출처 글: 상자 없이 가운데 정렬 */
+  .source-note {
+    text-align: center;
+    margin: 0 0 48px 0;
+  }
+  .source-note p {
+    margin: 0 0 8px 0;
+    font-size: 17px;
+    line-height: 1.7;
+    color: #444;
+  }
+
   /* 조원 후기 */
   .review-card {
     max-width: 900px;
@@ -350,8 +368,16 @@ const notebooks = [
     title: "거래가격·거래량 변화",
     presenter: "주지훈",
     fullImage: "images/notebook_01.png",
+    mainNote: [
+      "실거래 데이터: 국토교통부 실거래가 공개시스템 (아파트 매매)",
+      "출퇴근시간: 구글 Routes API",
+      "학원교습소정보: 서울특별시교육청 · 나이스 교육정보 개방 포털, 「학원교습소정보」",
+      "아파트 좌표정보: 서울특별시, 「서울시 공동주택 아파트 정보」",
+      "시장금리: 한국주택금융공사",
+      "부동산 정책: 뉴스기사 바탕으로 직접 제작"
+    ],
     mainImages: [
-      { src: "images/main_01_1.png", caption: "" },
+      { src: "images/main_01_1.png", caption: "출처: 국토교통부 실거래가 공개시스템 (아파트 매매) · 계약일 기준 2017.10.28 ~ 2026.10.26" },
       { src: "images/main_01_2.png", caption: "" }
     ],
     images: []
@@ -461,7 +487,8 @@ const extraItems = [
     section: 3,
     title: "웹페이지 제작",
     paragraphs: [
-      '<p class="intro">별도의 프레임워크 없이 <b>HTML</b>, <b>CSS</b>, <b>JavaScript</b>만으로 분석 결과를 웹 리포트로 구현하고, Netlify에 배포해 링크 하나로 열람할 수 있게 했습니다.</p>'
+      '<p class="intro">별도의 프레임워크 없이 <b>HTML</b>, <b>CSS</b>, <b>JavaScript</b>만으로 분석 결과를 웹 리포트로 구현하고, Netlify에 배포해 링크 하나로 열람할 수 있게 했습니다.</p>',
+      '<p class="site-link">링크 : <a href="https://cute-profiterole-68ae00.netlify.app/" target="_blank">https://cute-profiterole-68ae00.netlify.app/</a></p>'
     ],
     images: [
       { src: "images/extra_html_0.png", caption: "Netlify에 배포" },
@@ -525,6 +552,21 @@ function makeButtons() {
   }
 }
 
+function addNoteToPanel(panelId, noteList) {
+  const panel = document.getElementById(panelId);
+
+  const note = document.createElement("div");
+  note.className = "source-note";
+
+  for (let i = 0; i < noteList.length; i++) {
+    const line = document.createElement("p");
+    line.textContent = noteList[i];
+    note.appendChild(line);
+  }
+  // 그림보다 앞(맨 위)에 끼워 넣기
+  panel.insertBefore(note, panel.firstChild);
+}
+
 function fillFullPanel(imagePath) {
   const panel = document.getElementById("panel-full");
   panel.innerHTML = "";
@@ -573,6 +615,9 @@ function openModal(index) {
 
   fillFullPanel(nb.fullImage);
   fillImagePanel("panel-main", nb.mainImages);
+  if (nb.mainNote) {
+    addNoteToPanel("panel-main", nb.mainNote);
+  }
   fillImagePanel("panel-image", nb.images);
 
   // 01번은 시각화 그림이 따로 없어서 탭을 숨김.
