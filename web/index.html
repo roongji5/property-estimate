@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
 <title>서울시 아파트 실거래가 분석 및 저평가 지역 선정</title>
 <style>
-  /* 전체 기본 글꼴과 색 */
   body {
     margin: 0;
     font-family: "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
@@ -13,13 +13,12 @@
     color: #222;
   }
 
-  /* 화면(페이지) 공통: 처음에는 숨김 */
   .page {
     display: none;
     min-height: 100vh;
   }
 
-  /* ---------- 화면 1: 시작 페이지 ---------- */
+  /* 표지 */
   #cover {
     flex-direction: column;
     justify-content: center;
@@ -54,7 +53,7 @@
     background-color: #d6e2f0;
   }
 
-  /* ---------- 화면 2: 목차 페이지 ---------- */
+  /* 목차 */
   #menu {
     padding: 40px;
   }
@@ -75,7 +74,7 @@
     gap: 30px;
     margin-top: 30px;
   }
-  /* 섹션 4개를 2 × 2로 배치 (한 줄에 2개) */
+  /* 목차는 한 줄에 두 칸씩 배치함. */
   .section {
     width: calc(50% - 15px);
     box-sizing: border-box;
@@ -105,7 +104,7 @@
     background-color: #e3ecf7;
   }
 
-  /* ---------- 화면 3: 큰 창(모달) ---------- */
+  /* 발표 자료 창 */
   #modal-background {
     display: none;
     position: fixed;
@@ -188,7 +187,6 @@
   .empty-text {
     color: #888;
   }
-  /* 코드 전문 탭: 노트북 전체 화면 이미지 (창 폭에 맞춤) */
   .notebook-image {
     display: block;
     width: 100%;
@@ -196,7 +194,7 @@
     margin: 0 auto;
     border: 1px solid #ddd;
   }
-  /* 결론 글 */
+  /* 결론 */
   .text-box {
     max-width: 1200px;
     margin: 20px auto;
@@ -215,44 +213,47 @@
     font-size: 17px;
     line-height: 1.8;
   }
-  /* "저희의 분석 결과대로" 줄: 조금 작게, 기울임 */
   .text-box .lead {
     font-size: 16px;
     font-style: italic;
-    margin-top: 44px;  /* 첫 문장과의 간격 */
+    margin-top: 44px;
   }
-  /* "추가적으로" 줄: 조금 작게 */
   .text-box .small {
     font-size: 16px;
-    margin-top: 36px;  /* 추천 동네 문장과의 간격 */
+    margin-top: 36px;
   }
-  /* 따옴표 안 문장: 가운데 정렬, 큰 글씨 */
   .text-box .quote {
     text-align: center;
-    word-break: keep-all;  /* 한글 단어 중간에서 줄이 끊기지 않게 */
+    word-break: keep-all;
     font-size: 26px;
     font-weight: bold;
     margin: 18px 0 24px 0;
   }
-  /* 큰 문장 글자 폭만큼만 차지하는 상자 (그 안에서 "을 제안합니다."의 위치를 정함) */
+  /* ‘을 제안합니다.’는 인용문 끝에 맞춰 다음 줄로 내렸음. */
   .text-box .quote-main {
     display: inline-block;
   }
   .text-box .quote-tail {
-    display: block;       /* 큰 문장 아래 줄로 내림 */
-    text-align: right;    /* 큰 문장의 오른쪽 끝(것")에 맞춤 */
-    margin-right: -40px;  /* 오른쪽으로 살짝 더 밀어서 것" 쪽에 조금 겹치게 */
-    font-size: 16px;      /* "저희의 분석 결과대로" 줄과 같은 크기 */
-    font-style: italic;   /* 같은 기울임 */
+    display: block;
+    text-align: right;
+    margin-right: -40px;
+    font-size: 16px;
+    font-style: italic;
     font-weight: normal;
   }
-  /* 추천 동네: 다른 색, 굵게 */
   .text-box .highlight {
     color: #c2410c;
     font-weight: bold;
   }
 
-  /* 후기 카드 */
+  .text-box .intro {
+    font-size: 24px;
+    line-height: 1.8;
+    word-break: keep-all;
+    margin: 0;
+  }
+
+  /* 조원 후기 */
   .review-card {
     max-width: 900px;
     margin: 0 auto 24px auto;
@@ -287,7 +288,6 @@
 </head>
 <body>
 
-<!-- ========== 화면 1: 시작 페이지 ========== -->
 <div id="cover" class="page">
   <h1>서울시 아파트 실거래가 분석 및 저평가 지역 선정</h1>
   <div class="subtitle">동양미래대학교 빅데이터학과 졸업작품</div>
@@ -295,45 +295,44 @@
   <button onclick="showPage('menu')">내용보기</button>
 </div>
 
-<!-- ========== 화면 2: 목차 페이지 ========== -->
 <div id="menu" class="page">
   <button class="back-button" onclick="showPage('cover')">← 처음으로</button>
   <h2>분석 내용</h2>
-  <div class="section-wrap">
-    <div class="section">
+  <main class="section-wrap">
+    <section class="section">
       <h3>섹션 1. 데이터분석</h3>
       <div id="section1-buttons"></div>
-    </div>
-    <div class="section">
+    </section>
+    <section class="section">
       <h3>섹션 2. 예측모델과 결론</h3>
       <div id="section2-buttons"></div>
-    </div>
-    <div class="section">
+    </section>
+    <section class="section">
       <h3>섹션 3. 발표자료 제작</h3>
       <div id="section3-buttons"></div>
-    </div>
-    <div class="section">
+    </section>
+    <section class="section">
       <h3>섹션 4. 후기</h3>
       <div id="section4-buttons"></div>
-    </div>
-  </div>
+    </section>
+  </main>
 </div>
 
-<!-- ========== 화면 3: 큰 창(모달) ========== -->
+<!-- 목차에서 누르면 열리는 발표 자료 창 -->
 <div id="modal-background">
   <div id="modal">
-    <div id="modal-header">
+    <header id="modal-header">
       <div class="title-wrap">
         <h2 id="modal-title"></h2>
         <span id="modal-presenter"></span>
       </div>
       <button id="close-button" onclick="closeModal()">✕</button>
-    </div>
-    <div id="tab-bar">
+    </header>
+    <nav id="tab-bar">
       <button class="tab-button" id="tab-full" onclick="showTab('full')">코드 전문</button>
       <button class="tab-button" id="tab-main" onclick="showTab('main')">주요 코드</button>
       <button class="tab-button" id="tab-image" onclick="showTab('image')">시각화</button>
-    </div>
+    </nav>
     <div id="modal-content">
       <div class="tab-panel" id="panel-full"></div>
       <div class="tab-panel" id="panel-main"></div>
@@ -343,7 +342,7 @@
 </div>
 
 <script>
-// 노트북별 내용 데이터 (presenter: 발표자, fullImage: 노트북 전체 화면 이미지, mainImages: 주요 코드 캡처 이미지, images: 시각화 그래프)
+// 노트북별로 발표자랑 코드 캡처, 그래프를 모아둠.
 const notebooks = [
   {
     number: "01",
@@ -439,13 +438,12 @@ const notebooks = [
   }
 ];
 
-// 섹션 2 결론, 섹션 3·4 항목: 누르면 창에 사진(images), 글(paragraphs) 또는 후기 글(reviews)을 보여 줌
+// 결론, 웹페이지 제작 과정, 후기는 따로 묶었음.
 const extraItems = [
   {
     section: 2,
     title: "결론",
     images: [],
-    // 결론 글: 한 줄에 HTML 태그 하나씩 (quote: 가운데 큰 글씨, lead: 작은 기울임 글씨, highlight: 색·굵게)
     paragraphs: [
       '<p class="quote">"서울 아파트 가격은 입지 → 상품 특성 → 시장 타이밍 순으로 좌우되는 경향이 있습니다."</p>',
       '<p class="lead">저희의 분석 결과대로 여러분이 첫 아파트를 매매한다면,</p>',
@@ -461,9 +459,16 @@ const extraItems = [
   },
   {
     section: 3,
-    title: "html",
+    title: "웹페이지 제작",
+    paragraphs: [
+      '<p class="intro">별도의 프레임워크 없이 <b>HTML</b>, <b>CSS</b>, <b>JavaScript</b>만으로 분석 결과를 웹 리포트로 구현하고, Netlify에 배포해 링크 하나로 열람할 수 있게 했습니다.</p>'
+    ],
     images: [
-      { src: "images/extra_html_1.png", caption: "" }
+      { src: "images/extra_html_0.png", caption: "Netlify에 배포" },
+      { src: "images/extra_html_js.png", caption: "JavaScript 사용 예" },
+      { src: "images/extra_html_2.png", caption: "" },
+      { src: "images/extra_html_3.png", caption: "HTML 사용 예" },
+      { src: "images/extra_html_css.png", caption: "CSS 사용 예" }
     ]
   },
   {
@@ -478,7 +483,6 @@ const extraItems = [
   }
 ];
 
-// 원하는 화면 하나만 보여 주고 나머지는 숨기기
 function showPage(pageId) {
   const pages = document.getElementsByClassName("page");
   for (let i = 0; i < pages.length; i++) {
@@ -492,7 +496,6 @@ function showPage(pageId) {
   }
 }
 
-// 목차 페이지에 노트북 버튼 만들기
 function makeButtons() {
   for (let i = 0; i < notebooks.length; i++) {
     const nb = notebooks[i];
@@ -510,7 +513,6 @@ function makeButtons() {
     }
   }
 
-  // 섹션 3·4 버튼
   for (let i = 0; i < extraItems.length; i++) {
     const item = extraItems[i];
     const button = document.createElement("button");
@@ -523,7 +525,6 @@ function makeButtons() {
   }
 }
 
-// 노트북 전체 화면 이미지를 코드 전문 패널에 넣기
 function fillFullPanel(imagePath) {
   const panel = document.getElementById("panel-full");
   panel.innerHTML = "";
@@ -535,10 +536,12 @@ function fillFullPanel(imagePath) {
   panel.appendChild(img);
 }
 
-// 그림 목록을 받아서 패널(주요 코드 또는 시각화)에 넣기
-function fillImagePanel(panelId, imageList) {
+function fillImagePanel(panelId, imageList, keepOld) {
   const panel = document.getElementById(panelId);
-  panel.innerHTML = "";
+  // 웹페이지 제작 소개에서는 글 아래에 사진을 붙여야 해서 기존 내용을 남겨둠.
+  if (keepOld !== true) {
+    panel.innerHTML = "";
+  }
 
   if (imageList.length === 0) {
     panel.innerHTML = "<p class='empty-text'>(내용 준비 중)</p>";
@@ -554,7 +557,6 @@ function fillImagePanel(panelId, imageList) {
 
     box.appendChild(img);
 
-    // 설명이 있을 때만 그림 아래에 붙이기
     if (imageList[i].caption !== "") {
       const caption = document.createElement("p");
       caption.textContent = imageList[i].caption;
@@ -564,7 +566,6 @@ function fillImagePanel(panelId, imageList) {
   }
 }
 
-// 노트북 버튼을 누르면 큰 창 열기
 function openModal(index) {
   const nb = notebooks[index];
   document.getElementById("modal-title").textContent = nb.number + ". " + nb.title;
@@ -574,14 +575,14 @@ function openModal(index) {
   fillImagePanel("panel-main", nb.mainImages);
   fillImagePanel("panel-image", nb.images);
 
-  // 시각화 그림이 없는 노트북(01번)은 시각화 탭 버튼을 숨김
+  // 01번은 시각화 그림이 따로 없어서 탭을 숨김.
   if (nb.images.length === 0) {
     document.getElementById("tab-image").style.display = "none";
   } else {
     document.getElementById("tab-image").style.display = "inline-block";
   }
 
-  // 주요 코드가 없는 노트북(04번)은 주요 코드 탭 버튼을 숨김
+  // 04번은 주요 코드 캡처가 없어서 같은 방식으로 처리함.
   if (nb.mainImages.length === 0) {
     document.getElementById("tab-main").style.display = "none";
   } else {
@@ -593,7 +594,6 @@ function openModal(index) {
   showTab("full");
 }
 
-// 후기 글 목록을 받아서 사람마다 카드 하나씩 넣기
 function fillReviewPanel(reviewList) {
   const panel = document.getElementById("panel-image");
   panel.innerHTML = "";
@@ -614,21 +614,19 @@ function fillReviewPanel(reviewList) {
   }
 }
 
-// 글 목록을 받아서 문단으로 넣기 (결론 창)
 function fillTextPanel(paragraphList) {
   const panel = document.getElementById("panel-image");
   panel.innerHTML = "";
 
   const box = document.createElement("div");
   box.className = "text-box";
-  // 각 줄이 HTML 태그(<p>, <ul>)라서 innerHTML로 이어 붙임
+  // 결론 글에 넣어둔 강조 표시랑 목록을 그대로 쓰려고 HTML로 붙임.
   for (let i = 0; i < paragraphList.length; i++) {
     box.innerHTML = box.innerHTML + paragraphList[i];
   }
   panel.appendChild(box);
 }
 
-// 결론·섹션 3·4 버튼을 누르면 탭 없이 사진(또는 글)만 있는 창 열기
 function openExtra(index) {
   const item = extraItems[index];
   document.getElementById("modal-title").textContent = item.title;
@@ -638,6 +636,9 @@ function openExtra(index) {
     fillReviewPanel(item.reviews);
   } else if (item.paragraphs) {
     fillTextPanel(item.paragraphs);
+    if (item.images.length > 0) {
+      fillImagePanel("panel-image", item.images, true);
+    }
   } else {
     fillImagePanel("panel-image", item.images);
   }
@@ -647,12 +648,10 @@ function openExtra(index) {
   showTab("image");
 }
 
-// 큰 창 닫기
 function closeModal() {
   document.getElementById("modal-background").style.display = "none";
 }
 
-// 큰 창 안에서 탭(코드 전문 / 주요 코드 / 시각화) 바꾸기
 function showTab(tabName) {
   const names = ["full", "main", "image"];
   for (let i = 0; i < names.length; i++) {
@@ -664,7 +663,6 @@ function showTab(tabName) {
   document.getElementById("modal-content").scrollTop = 0;
 }
 
-// 페이지가 열리면 버튼을 만들고 시작 화면 보여 주기
 makeButtons();
 showPage("cover");
 </script>
