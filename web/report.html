@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>서울시 아파트 실거래가 분석 및 저평가 지역 선정</title>
+<style>
+  /* 전체 기본 글꼴과 색 */
+  body {
+    margin: 0;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
+    background-color: #f4f6f9;
+    color: #222;
+  }
+
+  /* 화면(페이지) 공통: 처음에는 숨김 */
+  .page {
+    display: none;
+    min-height: 100vh;
+  }
+
+  /* ---------- 화면 1: 시작 페이지 ---------- */
+  #cover {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background-color: #1f3a5f;
+    color: white;
+  }
+  #cover h1 {
+    font-size: 44px;
+    margin: 0 20px 20px 20px;
+  }
+  #cover .subtitle {
+    font-size: 22px;
+    margin-bottom: 40px;
+    color: #d6e2f0;
+  }
+  #cover .members {
+    font-size: 18px;
+    margin-bottom: 60px;
+  }
+  #cover button {
+    font-size: 18px;
+    padding: 14px 40px;
+    border: none;
+    border-radius: 8px;
+    background-color: white;
+    color: #1f3a5f;
+    cursor: pointer;
+  }
+  #cover button:hover {
+    background-color: #d6e2f0;
+  }
+
+  /* ---------- 화면 2: 목차 페이지 ---------- */
+  #menu {
+    padding: 40px;
+  }
+  #menu h2 {
+    text-align: center;
+    margin-top: 0;
+  }
+  .back-button {
+    padding: 8px 16px;
+    border: 1px solid #999;
+    border-radius: 6px;
+    background-color: white;
+    cursor: pointer;
+  }
+  .section-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    margin-top: 30px;
+  }
+  /* 섹션 4개를 2 × 2로 배치 (한 줄에 2개) */
+  .section {
+    width: calc(50% - 15px);
+    box-sizing: border-box;
+    background-color: white;
+    border-radius: 10px;
+    padding: 24px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }
+  .section h3 {
+    margin-top: 0;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #1f3a5f;
+  }
+  .notebook-button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font-size: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid #ccd5e0;
+    border-radius: 8px;
+    background-color: #f8fafc;
+    cursor: pointer;
+  }
+  .notebook-button:hover {
+    background-color: #e3ecf7;
+  }
+
+  /* ---------- 화면 3: 큰 창(모달) ---------- */
+  #modal-background {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+  }
+  #modal {
+    position: absolute;
+    top: 3%;
+    left: 3%;
+    width: 94%;
+    height: 94%;
+    background-color: white;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+  }
+  #modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    border-bottom: 1px solid #ddd;
+  }
+  #modal-header h2 {
+    margin: 0;
+    font-size: 22px;
+  }
+  .title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+  #modal-presenter {
+    font-size: 16px;
+    color: #555;
+  }
+  #close-button {
+    font-size: 22px;
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
+  #tab-bar {
+    padding: 12px 24px 0 24px;
+    border-bottom: 1px solid #ddd;
+  }
+  .tab-button {
+    font-size: 15px;
+    padding: 10px 20px;
+    border: 1px solid #ddd;
+    border-bottom: none;
+    border-radius: 6px 6px 0 0;
+    background-color: #f1f1f1;
+    cursor: pointer;
+  }
+  .tab-button.active {
+    background-color: #1f3a5f;
+    color: white;
+  }
+  #modal-content {
+    flex: 1;
+    overflow: auto;
+    padding: 24px;
+  }
+  .tab-panel {
+    display: none;
+  }
+  pre {
+    background-color: #f6f8fa;
+    border: 1px solid #e1e4e8;
+    border-radius: 6px;
+    padding: 16px;
+    font-size: 14px;
+    white-space: pre-wrap;
+  }
+  .empty-text {
+    color: #888;
+  }
+  /* 코드 전문 탭: 노트북 전체 화면 이미지 (창 폭에 맞춤) */
+  .notebook-image {
+    display: block;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    border: 1px solid #ddd;
+  }
+  /* 후기 카드 */
+  .review-card {
+    max-width: 900px;
+    margin: 0 auto 24px auto;
+    padding: 20px 24px;
+    border: 1px solid #ddd;
+    border-left: 4px solid #1f3a5f;
+    border-radius: 8px;
+    background-color: #fafbfc;
+  }
+  .review-card h3 {
+    margin: 0 0 10px 0;
+    font-size: 18px;
+  }
+  .review-card p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.7;
+    white-space: pre-line;
+  }
+  .image-box {
+    margin-bottom: 40px;
+    text-align: center;
+  }
+  .image-box img {
+    max-width: 100%;
+    border: 1px solid #ddd;
+  }
+  .image-box p {
+    color: #555;
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== 화면 1: 시작 페이지 ========== -->
+<div id="cover" class="page">
+  <h1>서울시 아파트 실거래가 분석 및 저평가 지역 선정</h1>
+  <div class="subtitle">동양미래대학교 빅데이터학과 졸업작품</div>
+  <div class="members">조원: 주지훈, 최재혁, 오민규</div>
+  <button onclick="showPage('menu')">내용보기</button>
+</div>
+
+<!-- ========== 화면 2: 목차 페이지 ========== -->
+<div id="menu" class="page">
+  <button class="back-button" onclick="showPage('cover')">← 처음으로</button>
+  <h2>분석 내용</h2>
+  <div class="section-wrap">
+    <div class="section">
+      <h3>섹션 1. 데이터분석</h3>
+      <div id="section1-buttons"></div>
+    </div>
+    <div class="section">
+      <h3>섹션 2. 예측모델과 결론</h3>
+      <div id="section2-buttons"></div>
+    </div>
+    <div class="section">
+      <h3>섹션 3. 발표자료 제작</h3>
+      <div id="section3-buttons"></div>
+    </div>
+    <div class="section">
+      <h3>섹션 4. 후기</h3>
+      <div id="section4-buttons"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 화면 3: 큰 창(모달) ========== -->
+<div id="modal-background">
+  <div id="modal">
+    <div id="modal-header">
+      <div class="title-wrap">
+        <h2 id="modal-title"></h2>
+        <span id="modal-presenter"></span>
+      </div>
+      <button id="close-button" onclick="closeModal()">✕</button>
+    </div>
+    <div id="tab-bar">
+      <button class="tab-button" id="tab-full" onclick="showTab('full')">코드 전문</button>
+      <button class="tab-button" id="tab-main" onclick="showTab('main')">주요 코드</button>
+      <button class="tab-button" id="tab-image" onclick="showTab('image')">시각화</button>
+    </div>
+    <div id="modal-content">
+      <div class="tab-panel" id="panel-full"></div>
+      <div class="tab-panel" id="panel-main"></div>
+      <div class="tab-panel" id="panel-image"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// 노트북별 내용 데이터 (presenter: 발표자, fullImage: 노트북 전체 화면 이미지, mainImages: 주요 코드 캡처 이미지, images: 시각화 그래프)
+const notebooks = [
+  {
+    number: "01",
+    section: 1,
+    title: "거래가격·거래량 변화",
+    presenter: "주지훈",
+    fullImage: "images/notebook_01.png",
+    mainImages: [
+      { src: "images/main_01_1.png", caption: "" },
+      { src: "images/main_01_2.png", caption: "" }
+    ],
+    images: []
+  },
+  {
+    number: "02",
+    section: 1,
+    title: "아파트 특성과 가격의 관계",
+    presenter: "주지훈",
+    fullImage: "images/notebook_02.png",
+    mainImages: [
+      { src: "images/main_02_1.png", caption: "" },
+      { src: "images/main_02_2.png", caption: "" },
+      { src: "images/main_02_3.png", caption: "" },
+      { src: "images/main_02_4.png", caption: "" },
+      { src: "images/main_02_5.png", caption: "" }
+    ],
+    images: [
+      { src: "images/fig_02_1.png", caption: "아파트 특성과 가격의 상관계수" },
+      { src: "images/fig_02_2.png", caption: "같은 구 안에서 면적 구간별 ㎡당 가격 차이 (060-085㎡ 기준)" },
+      { src: "images/fig_02_3.png", caption: "같은 구 안에서 층 구간별 ㎡당 가격 차이 (1층 기준)" },
+      { src: "images/fig_02_4.png", caption: "같은 구 안에서 연식 구간별 ㎡당 가격 차이 (0-4년 신축 기준)" }
+    ]
+  },
+  {
+    number: "03",
+    section: 1,
+    title: "교육환경·업무지구 접근성과 가격의 관계",
+    presenter: "최재혁",
+    fullImage: "images/notebook_03.png",
+    mainImages: [
+      { src: "images/main_03_1.png", caption: "" },
+      { src: "images/main_03_2.png", caption: "" },
+      { src: "images/main_03_3.png", caption: "" },
+      { src: "images/main_03_4.png", caption: "" }
+    ],
+    images: [
+      { src: "images/fig_03_1.png", caption: "동별 입시·보습 학원 수와 ㎡당 가격 (최근 12개월)" },
+      { src: "images/fig_03_2.png", caption: "최단 통근시간 구간별 동 ㎡당 가격 수준과, 동별 최단 통근시간·㎡당 가격 산점도(추세선)" }
+    ]
+  },
+  {
+    number: "04",
+    section: 1,
+    title: "금리·정부대책과 가격의 관계",
+    presenter: "최재혁",
+    fullImage: "images/notebook_04.png",
+    mainImages: [],
+    images: [
+      { src: "images/fig_04_1.png", caption: "COFIX 금리와 ㎡당 가격·거래 건수 (2017.11~2024.8)" },
+      { src: "images/fig_04_2.png", caption: "정부 대책 시행일과 ㎡당 가격·거래 건수" },
+      { src: "images/fig_04_3.png", caption: "2025년 3월 토허제 지정 전후: 지정 4개 구 vs 나머지 21개 구" }
+    ]
+  },
+  {
+    number: "05",
+    section: 2,
+    title: "구별 미래가격 예측모델",
+    presenter: "오민규",
+    fullImage: "images/notebook_05.png",
+    mainImages: [
+      { src: "images/main_05_1.png", caption: "" },
+      { src: "images/main_05_2.png", caption: "" },
+      { src: "images/main_05_3.png", caption: "" }
+    ],
+    images: [
+      { src: "images/fig_05_1.png", caption: "구별 ㎡당 가격 예측 변화율 (2026년 10월 추세값 → 2027년 12월 예측값, 다중선형회귀)" }
+    ]
+  },
+  {
+    number: "06",
+    section: 2,
+    title: "저평가지역 선정",
+    presenter: "오민규",
+    fullImage: "images/notebook_06.png",
+    mainImages: [
+      { src: "images/main_06_1.png", caption: "" },
+      { src: "images/main_06_2.png", caption: "" },
+      { src: "images/main_06_3.png", caption: "" }
+    ],
+    images: [
+      { src: "images/fig_06_1.png", caption: "저평가 후보 15개 동: 적정 가격 대비 실제 ㎡당 가격 (kNN, 최근 12개월)" }
+    ]
+  }
+];
+
+// 섹션 3·4 항목: 누르면 창에 사진(images) 또는 후기 글(reviews)을 보여 줌
+const extraItems = [
+  {
+    section: 3,
+    title: "html",
+    images: [
+      { src: "images/extra_html_1.png", caption: "" }
+    ]
+  },
+  {
+    section: 4,
+    title: "후기 내용",
+    images: [],
+    reviews: [
+      { name: "주지훈", text: "데이터의 중요성을 실감했던 프로젝트였다. 데이터를 빠뜨리거나 수집 기준을 잘못 설정하면 아무리 정제하고 모델을 돌려도 원하는 분석 결과를 얻기 어려웠다. 정제 과정에서도 결측치와 이상치 처리 방식에 따라 결과가 달라지는 것을 확인했다. 또한 분석 코드를 제대로 이해하지 못한 채 쓰면 오류가 났을 때 손을 댈 수 없었다. 코드를 다 설명할 수 있을 만큼 이해해야 문제 해결과 수정도 가능하다는 것을 배웠다." },
+      { name: "최재혁", text: "분석하면서 숫자를 그대로 믿으면 안 된다는 것을 배웠습니다. 학원 수와 가격의 관계는 대치동 하나를 뺐더니 거의 사라졌고, 금리와 가격은 상관계수가 나왔지만 둘 다 시간이 지나면서 오른 탓이라 의미 있는 결과로 볼 수 없었습니다. 이 프로젝트를 하면서 원하는 결과가 나오지 않는 부분도 다 보여주는 것이 분석에서는 중요하다고 느꼈습니다." },
+      { name: "오민규", text: "1. 알고리즘 선정형: 성능 수치나 순위가 높은 모델을 고르면 된다 생각했으나 알고리즘은 점수뿐 아닌 모델의 복잡도나 목적, 설명 가능성까지도 고려하고 골라야 한다는 것이다. (MLP가 아닌 선형회귀를 골랐다는 것)\n2. 부동산 관련: 추세를 비교했을 때 서울 내에서도 들어보지 못했을 동네를 새롭게 찾아내었다. 앞으로 오를 곳이라는 답을 넘어서 더 살펴볼 가치가 있는 새로운 후보를 데이터(Data)로 추려보아 향후 부동산 투자에 이로운 정보(Information)를 얻어 생긴 투자 지식(Knowledge)을 기반해 실투자에 활용(Wisdom)할 때 유리할 것이다." }
+    ]
+  }
+];
+
+// 원하는 화면 하나만 보여 주고 나머지는 숨기기
+function showPage(pageId) {
+  const pages = document.getElementsByClassName("page");
+  for (let i = 0; i < pages.length; i++) {
+    pages[i].style.display = "none";
+  }
+  const page = document.getElementById(pageId);
+  if (pageId === "cover") {
+    page.style.display = "flex";
+  } else {
+    page.style.display = "block";
+  }
+}
+
+// 목차 페이지에 노트북 버튼 만들기
+function makeButtons() {
+  for (let i = 0; i < notebooks.length; i++) {
+    const nb = notebooks[i];
+    const button = document.createElement("button");
+    button.className = "notebook-button";
+    button.textContent = nb.number + ". " + nb.title;
+    button.onclick = function () {
+      openModal(i);
+    };
+
+    if (nb.section === 1) {
+      document.getElementById("section1-buttons").appendChild(button);
+    } else {
+      document.getElementById("section2-buttons").appendChild(button);
+    }
+  }
+
+  // 섹션 3·4 버튼
+  for (let i = 0; i < extraItems.length; i++) {
+    const item = extraItems[i];
+    const button = document.createElement("button");
+    button.className = "notebook-button";
+    button.textContent = item.title;
+    button.onclick = function () {
+      openExtra(i);
+    };
+    document.getElementById("section" + item.section + "-buttons").appendChild(button);
+  }
+}
+
+// 노트북 전체 화면 이미지를 코드 전문 패널에 넣기
+function fillFullPanel(imagePath) {
+  const panel = document.getElementById("panel-full");
+  panel.innerHTML = "";
+
+  const img = document.createElement("img");
+  img.src = imagePath;
+  img.className = "notebook-image";
+  img.alt = "노트북 전체 화면";
+  panel.appendChild(img);
+}
+
+// 그림 목록을 받아서 패널(주요 코드 또는 시각화)에 넣기
+function fillImagePanel(panelId, imageList) {
+  const panel = document.getElementById(panelId);
+  panel.innerHTML = "";
+
+  if (imageList.length === 0) {
+    panel.innerHTML = "<p class='empty-text'>(내용 준비 중)</p>";
+    return;
+  }
+
+  for (let i = 0; i < imageList.length; i++) {
+    const box = document.createElement("div");
+    box.className = "image-box";
+
+    const img = document.createElement("img");
+    img.src = imageList[i].src;
+
+    box.appendChild(img);
+
+    // 설명이 있을 때만 그림 아래에 붙이기
+    if (imageList[i].caption !== "") {
+      const caption = document.createElement("p");
+      caption.textContent = imageList[i].caption;
+      box.appendChild(caption);
+    }
+    panel.appendChild(box);
+  }
+}
+
+// 노트북 버튼을 누르면 큰 창 열기
+function openModal(index) {
+  const nb = notebooks[index];
+  document.getElementById("modal-title").textContent = nb.number + ". " + nb.title;
+  document.getElementById("modal-presenter").textContent = "발표: " + nb.presenter;
+
+  fillFullPanel(nb.fullImage);
+  fillImagePanel("panel-main", nb.mainImages);
+  fillImagePanel("panel-image", nb.images);
+
+  // 시각화 그림이 없는 노트북(01번)은 시각화 탭 버튼을 숨김
+  if (nb.images.length === 0) {
+    document.getElementById("tab-image").style.display = "none";
+  } else {
+    document.getElementById("tab-image").style.display = "inline-block";
+  }
+
+  // 주요 코드가 없는 노트북(04번)은 주요 코드 탭 버튼을 숨김
+  if (nb.mainImages.length === 0) {
+    document.getElementById("tab-main").style.display = "none";
+  } else {
+    document.getElementById("tab-main").style.display = "inline-block";
+  }
+
+  document.getElementById("tab-bar").style.display = "block";
+  document.getElementById("modal-background").style.display = "block";
+  showTab("full");
+}
+
+// 후기 글 목록을 받아서 사람마다 카드 하나씩 넣기
+function fillReviewPanel(reviewList) {
+  const panel = document.getElementById("panel-image");
+  panel.innerHTML = "";
+
+  for (let i = 0; i < reviewList.length; i++) {
+    const card = document.createElement("div");
+    card.className = "review-card";
+
+    const name = document.createElement("h3");
+    name.textContent = reviewList[i].name;
+
+    const text = document.createElement("p");
+    text.textContent = reviewList[i].text;
+
+    card.appendChild(name);
+    card.appendChild(text);
+    panel.appendChild(card);
+  }
+}
+
+// 섹션 3·4 버튼을 누르면 탭 없이 사진(또는 후기 글)만 있는 창 열기
+function openExtra(index) {
+  const item = extraItems[index];
+  document.getElementById("modal-title").textContent = item.title;
+  document.getElementById("modal-presenter").textContent = "";
+
+  if (item.reviews) {
+    fillReviewPanel(item.reviews);
+  } else {
+    fillImagePanel("panel-image", item.images);
+  }
+
+  document.getElementById("tab-bar").style.display = "none";
+  document.getElementById("modal-background").style.display = "block";
+  showTab("image");
+}
+
+// 큰 창 닫기
+function closeModal() {
+  document.getElementById("modal-background").style.display = "none";
+}
+
+// 큰 창 안에서 탭(코드 전문 / 주요 코드 / 시각화) 바꾸기
+function showTab(tabName) {
+  const names = ["full", "main", "image"];
+  for (let i = 0; i < names.length; i++) {
+    document.getElementById("panel-" + names[i]).style.display = "none";
+    document.getElementById("tab-" + names[i]).classList.remove("active");
+  }
+  document.getElementById("panel-" + tabName).style.display = "block";
+  document.getElementById("tab-" + tabName).classList.add("active");
+  document.getElementById("modal-content").scrollTop = 0;
+}
+
+// 페이지가 열리면 버튼을 만들고 시작 화면 보여 주기
+makeButtons();
+showPage("cover");
+</script>
+
+</body>
+</html>

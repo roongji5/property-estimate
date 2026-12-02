@@ -45,5 +45,9 @@ Rules for any AI coding tool (Claude Code, Codex, etc.) working in this reposito
 - Write code at the level of a **data science undergraduate student**: code a student can read, explain line by line, and reproduce. Use `pandas`, `numpy`, `matplotlib`/`seaborn`, and `scikit-learn`. No hand-written estimators, no clever one-liners.
 - If a research question cannot be answered with these techniques, stop and ask the user before using anything else.
 
+## JavaScript code level (HTML report)
+- Write JavaScript at the level of an **ordinary computer science undergraduate student**. Never use expert-level, hard-to-read code.
+- If a problem truly cannot be solved with student-level code and expert-level code seems necessary, **do not write it yet**. Stop and ask the user first.
+
 ## Code comments
 - Start every code cell with a one-line `#` comment that says what the cell does.
